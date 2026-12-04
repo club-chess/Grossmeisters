@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Шахматный клуб «Гроссмейстеры»</title>
+<style>
+
+/* ============================================================
+   ПЕРЕМЕННЫЕ И ТЕМЫ
+   ============================================================ */
+:root{
+  --bg:#1a120b;
+  --card:rgba(58,42,28,.82);
+  --card2:rgba(69,48,34,.92);
+  --accent:#b58863;
+  --accent2:#e0c9a6;
+  --text:#f4f1eb;
+  --muted:#c9b8a3;
+  --green:#7fb069;
+  --gold:#ffd166;
+  --silver:#c0c0c0;
+  --bronze:#cd7f32;
+  --glow:rgba(255,209,102,.25);
+  --border:rgba(181,136,99,.28);
+}
+body.light{
+  --bg:#f4f1eb;
+  --card:rgba(255,255,255,.88);
+  --card2:rgba(239,232,220,.95);
+  --text:#2c1e14;
+  --muted:#6b5a44;
+  --glow:rgba(181,136,99,.22);
+  --border:rgba(138,90,43,.35);
+}
+
+/* ============================================================
+   БАЗА
+   ============================================================ */
+*{box-sizing:border-box;margin:0;padding:0;scroll-behavior:smooth;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,Helvetica,sans-serif;
+  overflow-x:hidden;
+  transition:background .4s,color .4s;
+  line-height:1.5;
+}
+a{color:var(--accent2);}
+body.light a{color:#8a5a2b;}
+img{max-width:100%;}
+
+/* ============================================================
+   АНИМИРОВАННЫЙ ФОН
+   ============================================================ */
+.bg-grad{
+  position:fixed;inset:0;z-index:-2;
+  background:
+    radial-gradient(ellipse at 20% 0%,rgba(181,136,99,.18),transparent 50%),
+    radial-gradient(ellipse at 85% 30%,rgba(255,209,102,.10),transparent 45%),
+    radial-gradient(ellipse at 50% 100%,rgba(127,176,105,.10),transparent 50%);
+  animation:gradShift 14s ease-in-out infinite alternate;
+}
+@keyframes gradShift{
+  0%{filter:hue-rotate(0deg) brightness(1);transform:scale(1);}
+  50%{filter:hue-rotate(8deg) brightness(1.05);}
+  100%{filter:hue-rotate(-6deg) brightness(1);transform:scale(1.06);}
+}
+.bg-pieces{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;}
+.bg-pieces span{
+  position:absolute;bottom:-70px;font-size:44px;color:var(--accent2);
+  opacity:.07;animation:floatUp linear infinite;user-select:none;
+  filter:drop-shadow(0 0 8px var(--glow));
+}
+@keyframes floatUp{
+  0%{transform:translateY(0) rotate(0deg) scale(1);opacity:0;}
+  10%{opacity:.09;}
+  90%{opacity:.09;}
+  100%{transform:translateY(-115vh) rotate(40deg) scale(1.15);opacity:0;}
+}
+
+/* ============================================================
+   ШАПКА
+   ============================================================ */
+header{
+  background:rgba(26,18,11,.78);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border);
+  padding:14px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+  position:sticky;top:0;z-index:10;
+}
+body.light header{background:rgba(244,241,235,.85);}
+header .logo{font-size:30px;cursor:pointer;user-select:none;transition:transform .3s;}
+header .logo:hover{transform:scale(1.3) rotate(15deg);text-shadow:0 0 14px var(--gold);}
+header h1{
+  font-size:20px;
+  background:linear-gradient(90deg,var(--accent2),var(--gold),var(--accent2));
+  background-size:200%;
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;
+  animation:shine 5s linear infinite;
+}
+@keyframes shine{to{background-position:200% center;}}
+nav{display:flex;gap:14px;flex-wrap:wrap;margin-left:auto;}
+nav a{text-decoration:none;font-size:14px;opacity:.9;position:relative;}
+nav a::after{
+  content:'';position:absolute;left:0;bottom:-4px;width:0;height:2px;
+  background:var(--gold);transition:width .3s;
+}
+nav a:hover::after{width:100%;}
+#themeBtn{
+  background:var(--accent);border:none;color:#fff;padding:6px 12px;
+  border-radius:8px;cursor:pointer;font-size:14px;transition:transform .2s;
+}
+#themeBtn:hover{transform:scale(1.1);}
+
+main{max-width:1000px;margin:0 auto;padding:24px 16px;}
+
+/* ============================================================
+   ПОЯВЛЕНИЕ СЕКЦИЙ
+   ============================================================ */
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease;}
+.reveal.show{opacity:1;transform:translateY(0);}
+
+/* ============================================================
+   HERO
+   ============================================================ */
+.hero{
+  position:relative;overflow:hidden;
+  background:linear-gradient(135deg,#5a4126 0%,#3a2a1c 60%,#241a10 100%);
+  border:1px solid rgba(224,201,166,.25);
+  border-radius:18px;padding:44px 26px;text-align:center;margin-bottom:24px;
+  box-shadow:0 10px 40px rgba(0,0,0,.45);
+}
+body.light .hero{
+  background:linear-gradient(135deg,#e0c9a6 0%,#cfa87a 60%,#b58863 100%);
+  box-shadow:0 10px 30px rgba(138,90,43,.25);
+}
+.hero::before{
+  content:'♞♜♛';position:absolute;inset:0;display:flex;align-items:center;
+  justify-content:center;font-size:180px;opacity:.05;letter-spacing:30px;
+  animation:heroFloat 8s ease-in-out infinite;
+}
+@keyframes heroFloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-14px);}}
+.hero h2{font-size:30px;margin-bottom:10px;position:relative;}
+.hero p{color:var(--muted);margin-bottom:18px;position:relative;}
+body.light .hero p{color:#5a4126;}
+.hero .type::after{content:'▌';animation:blink 1s step-end infinite;color:var(--gold);}
+@keyframes blink{50%{opacity:0;}}
+
+/* ============================================================
+   КНОПКИ
+   ============================================================ */
+.btn{
+  display:inline-block;background:linear-gradient(135deg,var(--accent),#8a5a2b);
+  color:#fff;padding:12px 24px;border-radius:12px;text-decoration:none;
+  margin:4px;font-weight:bold;position:relative;overflow:hidden;
+  box-shadow:0 4px 18px rgba(181,136,99,.35);
+  transition:transform .2s,box-shadow .2s;
+}
+.btn:hover{transform:translateY(-3px);box-shadow:0 8px 26px rgba(181,136,99,.55);}
+.btn::after{
+  content:'';position:absolute;top:0;left:-80%;width:60%;height:100%;
+  background:linear-gradient(120deg,transparent,rgba(255,255,255,.35),transparent);
+  animation:btnShine 3.5s infinite;
+}
+@keyframes btnShine{0%{left:-80%;}60%,100%{left:130%;}}
+.btn.ghost{background:transparent;border:2px solid var(--accent);box-shadow:none;}
+.btn.small{padding:7px 14px;font-size:13px;border-radius:8px;}
+
+/* ============================================================
+   СЕКЦИИ-СТЕКЛО
+   ============================================================ */
+section{
+  background:var(--card);backdrop-filter:blur(10px);
+  border:1px solid var(--border);
+  border-radius:16px;padding:22px;margin-bottom:22px;
+  box-shadow:0 6px 26px rgba(0,0,0,.3);
+  transition:transform .3s,box-shadow .3s;
+}
+section:hover{transform:translateY(-3px);box-shadow:0 10px 34px rgba(0,0,0,.4);}
+h2.sec{margin-bottom:14px;font-size:22px;}
+h2.sec::after{
+  content:'';display:block;width:56px;height:3px;margin-top:6px;border-radius:3px;
+  background:linear-gradient(90deg,var(--gold),var(--accent));
+}
+.mini{font-size:12px;color:var(--muted);}
+.updated{
+  font-size:12px;color:var(--muted);text-align:right;margin-top:10px;
+  font-style:italic;
+}
+.updated .dot-ok{color:var(--green);}
+
+/* ============================================================
+   СТАТИСТИКА
+   ============================================================ */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;}
+.stat-box{
+  background:var(--card2);border-radius:12px;padding:18px;text-align:center;
+  transition:transform .25s,box-shadow .25s;
+}
+.stat-box:hover{transform:scale(1.05);box-shadow:0 0 22px var(--glow);}
+.stat-box .num{
+  font-size:30px;font-weight:bold;color:var(--gold);
+  text-shadow:0 0 14px var(--glow);
+}
+.stat-box .lbl{font-size:13px;color:var(--muted);margin-top:4px;}
+
+/* ============================================================
+   ТАЙМЕР
+   ============================================================ */
+#countdown{
+  font-size:36px;font-weight:bold;color:var(--gold);letter-spacing:3px;
+  margin-top:8px;text-shadow:0 0 22px var(--glow);
+  animation:pulse 2s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.75;}}
+#nearestInfo{color:var(--muted);margin-top:6px;}
+
+/* ============================================================
+   ТОП ИГРОКОВ
+   ============================================================ */
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px;}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;}
+.tabs button{
+  background:var(--card2);color:var(--text);border:1px solid var(--accent);
+  padding:7px 16px;border-radius:8px;cursor:pointer;transition:all .2s;
+}
+.tabs button:hover{transform:translateY(-2px);}
+.tabs button.active{background:linear-gradient(135deg,var(--accent),#8a5a2b);color:#fff;}
+select#clubFilter{
+  padding:8px 12px;border-radius:8px;border:1px solid var(--accent);
+  background:var(--bg);color:var(--text);font-size:14px;
+}
+input#playerSearch{
+  width:100%;max-width:300px;padding:9px 12px;border-radius:8px;
+  border:1px solid var(--accent);background:var(--bg);color:var(--text);
+}
+.table-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:14px;}
+th,td{padding:9px 10px;text-align:left;border-bottom:1px solid rgba(181,136,99,.25);}
+th{color:var(--muted);font-size:12px;text-transform:uppercase;}
+tbody tr{transition:background .2s;}
+tbody tr:hover{background:rgba(181,136,99,.12);}
+.rank{color:var(--gold);font-weight:bold;}
+.rank.m1{color:var(--gold);font-size:17px;}
+.rank.m2{color:var(--silver);font-size:17px;}
+.rank.m3{color:var(--bronze);font-size:17px;}
+.dot{font-size:11px;}
+.avatar-mini{width:30px;height:30px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:8px;border:1px solid var(--border);}
+#moreBtn{margin-top:12px;display:none;}
+#tableInfo{margin-top:8px;}
+
+/* ============================================================
+   ТУРНИРЫ
+   ============================================================ */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media(max-width:700px){.grid2{grid-template-columns:1fr;}}
+.t-card{
+  background:var(--card2);border-radius:12px;padding:14px;margin-bottom:10px;
+  display:flex;justify-content:space-between;gap:12px;align-items:center;
+  flex-wrap:wrap;transition:transform .2s;
+}
+.t-card:hover{transform:translateX(4px);}
+.t-card .meta{color:var(--muted);font-size:13px;}
+.t-card .tpill{
+  display:inline-block;font-size:11px;padding:2px 8px;border-radius:10px;
+  background:rgba(255,209,102,.15);border:1px solid rgba(255,209,102,.4);
+  margin-left:6px;color:var(--gold);
+}
+
+/* ============================================================
+   ИГРОК НЕДЕЛИ (авто)
+   ============================================================ */
+.week-card{
+  background:linear-gradient(135deg,#5a4126,var(--card2));
+  border:1px solid rgba(255,209,102,.35);
+  border-radius:12px;padding:18px;display:flex;gap:16px;align-items:center;
+  flex-wrap:wrap;box-shadow:0 0 30px var(--glow);
+}
+.week-card img{
+  width:90px;height:90px;border-radius:50%;border:3px solid var(--gold);
+  animation:heroFloat 5s ease-in-out infinite;object-fit:cover;
+  background:var(--card2);
+}
+.week-card .crown{font-size:26px;}
+.how-note{margin-top:10px;}
+
+/* ============================================================
+   ДОСКА ПОЧЁТА
+   ============================================================ */
+.honor{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;}
+.honor .h-item{
+  background:var(--card2);border-radius:10px;padding:14px;transition:transform .2s;
+}
+.honor .h-item:hover{transform:scale(1.04);}
+
+/* ============================================================
+   СЕМЬЯ КЛУБОВ
+   ============================================================ */
+.club-card{
+  background:var(--card2);border-radius:12px;padding:16px;margin-bottom:12px;
+  transition:transform .2s;
+}
+.club-card:hover{transform:translateY(-3px);}
+.club-card h3{margin-bottom:6px;}
+.bar{background:var(--bg);border-radius:8px;height:14px;margin-top:8px;overflow:hidden;}
+.bar div{
+  background:linear-gradient(90deg,var(--green),var(--gold));height:100%;width:0;
+  transition:width 1.2s ease;box-shadow:0 0 10px var(--glow);
+}
+.bar-label{margin-top:6px;}
+
+/* ============================================================
+   НОВОСТИ
+   ============================================================ */
+.news{
+  border-left:4px solid var(--accent);background:var(--card2);
+  border-radius:0 10px 10px 0;padding:14px;margin-bottom:12px;transition:transform .2s;
+}
+.news:hover{transform:translateX(4px);}
+.news .date{font-size:12px;color:var(--muted);margin-bottom:6px;}
+
+/* ============================================================
+   ПРОЧЕЕ
+   ============================================================ */
+.big-note{background:var(--card2);border-radius:12px;padding:22px;text-align:center;}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:26px 10px;}
+#quotes{
+  position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
+  background:linear-gradient(135deg,var(--accent),#8a5a2b);color:#fff;
+  padding:12px 20px;border-radius:12px;display:none;max-width:90%;
+  text-align:center;z-index:99;box-shadow:0 8px 30px rgba(0,0,0,.5);
+}
+ol,ul{margin-left:20px;}
+li{margin:4px 0;}
+
+</style>
+</head>
+<body>
+
+<!-- АНИМИРОВАННЫЙ ФОН -->
+<div class="bg-grad"></div>
+<div class="bg-pieces" id="bgPieces"></div>
+
+<header>
+  <span class="logo" id="horse">♞</span>
+  <h1>Гроссмейстеры</h1>
+  <nav>
+    <a href="#main">Главная</a>
+    <a href="#players">Игроки</a>
+    <a href="#tournaments">Турниры</a>
+    <a href="#playerWeek">Игрок недели</a>
+    <a href="#honor">Почёт</a>
+    <a href="#family">Семья</a>
+    <a href="#about">О клубе</a>
+  </nav>
+  <button id="themeBtn">☀️</button>
+</header>
+
+<main>
+
+<!-- ================= ГЛАВНАЯ ================= -->
+<section class="hero" id="main">
+  <h2>♞ Шахматный клуб «Гроссмейстеры»</h2>
+  <p class="type">Турниры, рейтинги, паззлы и дружная команда из Красногорска — на Lichess.</p>
+  <a class="btn" href="https://lichess.org/team/uiMyMdLD">Вступить в клуб</a>
+  <a class="btn ghost" href="https://lichess.org/team/uiMyMdLD/tournaments">Турниры клуба</a>
+</section>
+
+<!-- ================= СТАТИСТИКА ================= -->
+<section id="stats" class="reveal">
+  <h2 class="sec">📊 Статистика клуба</h2>
+  <div class="stats">
+    <div class="stat-box">
+      <div class="num" id="statMembers">…</div>
+      <div class="lbl">участников в основном клубе</div>
+    </div>
+    <div class="stat-box">
+      <div class="num" id="statFamily">…</div>
+      <div class="lbl">во всей семье клубов</div>
+    </div>
+    <div class="stat-box">
+      <div class="num" id="statActive">…</div>
+      <div class="lbl">активных за 24 часа</div>
+    </div>
+    <div class="stat-box">
+      <div class="num" id="statRating">…</div>
+      <div class="lbl">средний топ-10 по блицу</div>
+    </div>
+    <div class="stat-box">
+      <div class="num" id="statTours">…</div>
+      <div class="lbl">турниров в архиве</div>
+    </div>
+  </div>
+  <div class="updated" id="lastUpdate">Загрузка данных…</div>
+</section>
+
+<!-- ================= ТАЙМЕР ================= -->
+<section id="timer" class="reveal">
+  <h2 class="sec">⏳ До ближайшего турнира</h2>
+  <div id="nearestInfo">Загружаем расписание…</div>
+  <div id="countdown">—</div>
+</section>
+
+<!-- ================= ТОП ИГРОКОВ ================= -->
+<section id="players" class="reveal">
+  <h2 class="sec">🏆 Топ игроков всех клубов</h2>
+  <div class="controls">
+    <div class="tabs" id="perfTabs">
+      <button data-perf="blitz" class="active">Блиц</button>
+      <button data-perf="rapid">Рапид</button>
+      <button data-perf="bullet">Пуля</button>
+      <button data-perf="puzzle">Паззлы</button>
+    </div>
+    <select id="clubFilter">
+      <option value="all">Все клубы семьи</option>
+      <option value="main">Гроссмейстеры</option>
+      <option value="blitz">БЛИЦ</option>
+      <option value="rapid">РАПИД</option>
+      <option value="bullet">ПУЛЯ</option>
+    </select>
+  </div>
+  <input id="playerSearch" placeholder="🔍 Поиск по нику среди всех участников…">
+  <div class="table-wrap">
+    <table id="topTable">
+      <thead>
+        <tr><th>#</th><th>Игрок</th><th>Клуб</th><th>Рейтинг</th><th>Статус</th></tr>
+      </thead>
+      <tbody>
+        <tr><td colspan="5" class="mini">Загружаем всех участников… это займёт несколько секунд</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <button class="btn ghost small" id="moreBtn">Показать ещё 50</button>
+  <p class="mini" id="tableInfo"></p>
+</section>
+
+<!-- ================= ТУРНИРЫ ================= -->
+<section id="tournaments" class="reveal">
+  <h2 class="sec">⚔️ Турниры всех клубов семьи</h2>
+  <div class="grid2">
+    <div>
+      <h3>Скоро</h3>
+      <div id="upcoming"><p class="mini">Загружаем…</p></div>
+    </div>
+    <div>
+      <h3>Последние результаты</h3>
+      <div id="finished"><p class="mini">Загружаем…</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ЗАДАЧА ДНЯ ================= -->
+<section id="puzzle" class="reveal">
+  <h2 class="sec">🧩 Задача дня</h2>
+  <div class="big-note">
+    <p style="margin-bottom:14px;">
+      Каждый день на Lichess — новая шахматная задача. Решай, тренируйся
+      и поднимай рейтинг паззлов, чтобы попасть в топ на этом сайте!
+    </p>
+    <a class="btn" href="https://lichess.org/training/daily" target="_blank">Решить задачу дня на Lichess →</a>
+  </div>
+</section>
+
+<!-- ================= ИГРОК НЕДЕЛИ (авто) ================= -->
+<section id="playerWeek" class="reveal">
+  <h2 class="sec">👑 Игрок недели</h2>
+  <div class="week-card">
+    <span class="crown">👑</span>
+    <img id="weekAvatar" src="https://lichess1.org/assets/logo/lichess-padouk.svg" alt="Аватар игрока недели">
+    <div>
+      <h3 id="weekName">Определяем автоматически…</h3>
+      <p class="mini" id="weekDesc">Сайт сам выберет победителя последнего турнира клуба.</p>
+      <p id="weekLink"></p>
+    </div>
+  </div>
+  <p class="mini how-note">
+    Как выбирается: побеждает игрок, занявший 1-е место в самом последнем
+    завершившемся турнире основного клуба. Если турниров ещё не было —
+    показывается лидер рейтинга блица.
+  </p>
+</section>
+
+<!-- ================= ДОСКА ПОЧЁТА ================= -->
+<section id="honor" class="reveal">
+  <h2 class="sec">🎖 Доска почёта</h2>
+  <div class="honor">
+    <div class="h-item">🏅 <b>Лучший прогресс месяца:</b> — (впиши ник)</div>
+    <div class="h-item">🔥 <b>Самая длинная серия побед:</b> — (впиши ник)</div>
+    <div class="h-item">💬 <b>Самый активный в чате:</b> — (впиши ник)</div>
+    <div class="h-item">🧩 <b>Лучший в паззлах:</b> — <span id="honorPuzzle">вычисляем…</span></div>
+  </div>
+  <p class="mini" style="margin-top:10px;">
+    Три номинации заполняются вручную (открой файл на GitHub и впиши ники),
+    а «Лучший в паззлах» сайт определит сам.
+  </p>
+</section>
+
+<!-- ================= СЕМЬЯ КЛУБОВ ================= -->
+<section id="family" class="reveal">
+  <h2 class="sec">🏰 Семья клубов</h2>
+  <div class="club-card">
+    <h3>Гроссмейстеры</h3>
+    <p class="mini">Основной клуб: общие турниры и вся жизнь команды.</p>
+    <p>Участников: <b id="mem-main">…</b> ·
+      <a href="https://lichess.org/team/uiMyMdLD">Открыть на Lichess →</a></p>
+  </div>
+  <div class="club-card">
+    <h3>Гроссмейстеры: БЛИЦ</h3>
+    <p class="mini">Баттлы 3+0. Цели: 50 игроков на баттлы, 100 — на топ-лигу.</p>
+    <p>Участников: <b id="mem-blitz">…</b> ·
+      <a href="https://lichess.org/team/Qmgcq5zW">Открыть на Lichess →</a></p>
+    <div class="bar"><div id="bar-blitz"></div></div>
+    <p class="mini bar-label" id="barlbl-blitz">… до цели 50</p>
+  </div>
+  <div class="club-card">
+    <h3>Гроссмейстеры: РАПИД</h3>
+    <p class="mini">10+0 и 15+10. Турниры по средам, чемпионат месяца, швейцарка на 7 туров.</p>
+    <p>Участников: <b id="mem-rapid">…</b> ·
+      <a href="https://lichess.org/team/FrrqBGMz">Открыть на Lichess →</a></p>
+    <div class="bar"><div id="bar-rapid"></div></div>
+    <p class="mini bar-label" id="barlbl-rapid">… до цели 30</p>
+  </div>
+  <div class="club-card">
+    <h3>Гроссмейстеры: ПУЛЯ</h3>
+    <p class="mini">Цель — 100 игроков и рейтинг «Король пули».</p>
+    <p>Участников: <b id="mem-bullet">…</b> ·
+      <a href="https://lichess.org/team/dU3d39KI">Открыть на Lichess →</a></p>
+    <div class="bar"><div id="bar-bullet"></div></div>
+    <p class="mini bar-label" id="barlbl-bullet">… до цели 100</p>
+  </div>
+</section>
+
+<!-- ================= НОВОСТИ ================= -->
+<section id="news" class="reveal">
+  <h2 class="sec">📰 Новости клуба</h2>
+  <!-- ЧТОБЫ ДОБАВИТЬ НОВОСТЬ: скопируй блок <div class="news">…</div> и впиши текст -->
+  <div class="news">
+    <div class="date">4 декабря 2026</div>
+    <b>Семья «Гроссмейстеры» выросла до четырёх клубов</b>
+    <p class="mini">
+      Теперь у нас есть БЛИЦ, РАПИД и ПУЛЯ — у каждого свои турниры и цели.
+      Присоединяйся к нужному формат-клубу!
+    </p>
+  </div>
+  <div class="news">
+    <div class="date">декабрь</div>
+    <b>Рапид по средам — еженедельно</b>
+    <p class="mini">
+      Каждая среда — рапид 10+0 и 15+10. Победитель месяца получает роль «ЧЕМПИОН РАПИДА».
+    </p>
+  </div>
+</section>
+
+<!-- ================= ЧАТ ================= -->
+<section id="chat" class="reveal">
+  <h2 class="sec">💬 Чат клуба</h2>
+  <div class="big-note">
+    <p style="margin-bottom:8px;">Чат скоро появится! 🏗</p>
+    <p class="mini">
+      Когда будет создан чат в Telegram или Discord, впиши его ссылку
+      в файл вместо этого текста — и здесь будет кнопка входа.
+    </p>
+  </div>
+</section>
+
+<!-- ================= О КЛУБЕ ================= -->
+<section id="about" class="reveal">
+  <h2 class="sec">📖 О клубе</h2>
+
+  <h3 style="margin-bottom:8px;">Основатель</h3>
+  <p>
+    <a href="https://lichess.org/@/Balkarov_Ruslan"><b>Balkarov_Ruslan</b></a> —
+    создатель и лидер клуба. Ему 13 лет, играет из Красногорска,
+    сыграл более 2400 партий на Lichess.
+  </p>
+  <p style="margin:10px 0;">«Привет! Меня зовут Руслан… Заходите в мой клуб!»</p>
+
+  <h3 style="margin:16px 0 8px;">Как вступить</h3>
+  <ol>
+    <li>Зарегистрируйся на <a href="https://lichess.org/signup">lichess.org</a> — это бесплатно.</li>
+    <li>Открой страницу клуба: <a href="https://lichess.org/team/uiMyMdLD">Гроссмейстеры</a>.</li>
+    <li>Нажми «Присоединиться» — и ты в команде!</li>
+  </ol>
+
+  <h3 style="margin:16px 0 8px;">Правила</h3>
+  <ul>
+    <li>Играем честно — читерство ведёт к исключению.</li>
+    <li>Уважаем соперников: в чате никакого токсичности и оскорблений.</li>
+    <li>Не пропускаем турниры, на которые записались.</li>
+    <li>Помогаем новичкам — все когда-то были новичками.</li>
+  </ul>
+</section>
+
+</main>
+
+<footer>
+  Сайт клуба «Гроссмейстеры» • Красногорск, Россия • Данные: Lichess API •
+  Хостинг: GitHub Pages
+</footer>
+
+<div id="quotes"></div>
+
+<script>
+"use strict";
+
+/* ============================================================
+   НАСТРОЙКИ КЛУБОВ
+   ============================================================ */
+const CLUBS = {
+  main:   {id:'uiMyMdLD', name:'Гроссмейстеры',        goal:null, short:'Основной'},
+  blitz:  {id:'Qmgcq5zW', name:'Гроссмейстеры: БЛИЦ',  goal:50,   short:'БЛИЦ'},
+  rapid:  {id:'FrrqBGMz', name:'Гроссмейстеры: РАПИД', goal:30,   short:'РАПИД'},
+  bullet: {id:'dU3d39KI', name:'Гроссмейстеры: ПУЛЯ',  goal:100,  short:'ПУЛЯ'}
+};
+
+/* Как часто что обновляется (в миллисекундах) */
+const REFRESH_LIGHT  = 60000;   /* счётчики + турниры: раз в минуту */
+const REFRESH_USERS  = 180000;  /* список игроков: раз в 3 минуты   */
+const REFRESH_WEEK   = 600000;  /* игрок недели: раз в 10 минут     */
+
+const PAGE_SIZE = 50;           /* сколько игроков показывать за раз */
+
+/* ============================================================
+   УТИЛИТЫ
+   ============================================================ */
+async function fetchJSON(url){
+  const r = await fetch(url);
+  if(!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+function pad(n){ return String(n).padStart(2,'0'); }
+function nowTime(){
+  const d = new Date();
+  return pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());
+}
+function fmtDate(iso){
+  const d = new Date(iso);
+  if(isNaN(d)) return '';
+  return d.toLocaleString('ru-RU',{
+    day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'
+  });
+}
+function stampOK(){
+  document.getElementById('lastUpdate').innerHTML =
+    '<span class="dot-ok">●</span> Данные обновлены автоматически: ' + nowTime();
+}
+
+/* ============================================================
+   АНИМИРОВАННЫЙ ФОН: ПАРЯЩИЕ ФИГУРЫ
+   ============================================================ */
+(function(){
+  const cont = document.getElementById('bgPieces');
+  const figs = ['♞','♜','♝','♛','♟','♞','♟','♝','♔','♟'];
+  for(let i=0;i<16;i++){
+    const s = document.createElement('span');
+    s.textContent = figs[i % figs.length];
+    s.style.left = (Math.random()*100) + '%';
+    s.style.fontSize = (28 + Math.random()*40) + 'px';
+    s.style.animationDuration = (14 + Math.random()*20) + 's';
+    s.style.animationDelay = (-Math.random()*30) + 's';
+    cont.appendChild(s);
+  }
+})();
+
+/* ============================================================
+   ТЕМА
+   ============================================================ */
+const themeBtn = document.getElementById('themeBtn');
+if(localStorage.getItem('theme') === 'light'){
+  document.body.classList.add('light');
+  themeBtn.textContent = '🌙';
+}
+themeBtn.onclick = function(){
+  document.body.classList.toggle('light');
+  const light = document.body.classList.contains('light');
+  themeBtn.textContent = light ? '🌙' : '☀️';
+  localStorage.setItem('theme', light ? 'light' : 'dark');
+};
+
+/* ============================================================
+   ПАСХАЛКА: КОНЬ
+   ============================================================ */
+const quotes = [
+  'Конь, который ходит буквой «Г», — единственная фигура, которой это идёт.',
+  'Пешка дошла до конца — стала королевой. Верь в себя!',
+  'Дебют — это копилка, миттельшпиль — торговый центр, эндшпиль — математика.',
+  'Проиграл партию? Сыграй ещё одну. Это шахматы, а не драма.',
+  'Ферзь без защиты — как телефон без зарядки.',
+  'Сдаваться рано — вредно для рейтинга.',
+  'Самая сильная фигура — та, которую ты вовремя развил.',
+  'Зевнул? Не беда. Великий Морфи тоже зевал. Наверное.'
+];
+document.getElementById('horse').onclick = function(){
+  const q = document.getElementById('quotes');
+  q.textContent = quotes[Math.floor(Math.random()*quotes.length)];
+  q.style.display = 'block';
+  clearTimeout(q._t);
+  q._t = setTimeout(function(){ q.style.display = 'none'; }, 4000);
+};
+
+/* ============================================================
+   ПОЯВЛЕНИЕ СЕКЦИЙ ПРИ ПРОКРУТКЕ
+   ============================================================ */
+const io = new IntersectionObserver(function(entries){
+  entries.forEach(function(e){
+    if(e.isIntersecting){
+      e.target.classList.add('show');
+      io.unobserve(e.target);
+    }
+  });
+},{threshold:.08});
+document.querySelectorAll('.reveal').forEach(function(el){ io.observe(el); });
+
+/* ============================================================
+   СЧЁТЧИКИ КЛУБОВ (все 4 клуба)
+   ============================================================ */
+async function refreshCounts(){
+  let total = 0;
+  for(const key of Object.keys(CLUBS)){
+    const club = CLUBS[key];
+    try{
+      const t = await fetchJSON('https://lichess.org/api/team/' + club.id);
+      const n = t.members || 0;
+      total += n;
+      if(key === 'main'){
+        document.getElementById('statMembers').textContent = n;
+        document.getElementById('mem-main').textContent = n;
+      } else {
+        document.getElementById('mem-' + key).textContent = n;
+        const bar = document.getElementById('bar-' + key);
+        bar.style.width = Math.min(100, n / club.goal * 100) + '%';
+        document.getElementById('barlbl-' + key).textContent =
+          'Осталось ' + Math.max(0, club.goal - n) + ' до цели ' + club.goal;
+      }
+    }catch(err){
+      document.getElementById('mem-' + key).textContent = '—';
+    }
+  }
+  document.getElementById('statFamily').textContent = total;
+}
+
+/* ============================================================
+   ПОЛНЫЙ СПИСОК ИГРОКОВ ВСЕХ КЛУБОВ (с пагинацией)
+   Каждая запись: {username, online, seenAt, perfs, club}
+   ============================================================ */
+let USERS = [];        /* общий пул всех участников семьи */
+let loadError = false;
+
+async function fetchTeamUsers(clubKey, page){
+  const url = 'https://lichess.org/api/team/' + CLUBS[clubKey].id +
+              '/users?page=' + page;
+  const r = await fetch(url);
+  if(!r.ok) throw new Error('HTTP ' + r.status);
+  const text = await r.text();
+  const rows = text.trim().split('\n');
+  const out = [];
+  for(const line of rows){
+    if(!line) continue;
+    try{
+      const u = JSON.parse(line);
+      u.club = clubKey;
+      out.push(u);
+    }catch(err){ /* пропускаем битую строку */ }
+  }
+  return out;
+}
+
+async function loadUsersClub(clubKey){
+  /* Загружаем все страницы участников одного клуба */
+  let all = [];
+  for(let page = 1; page <= 30; page++){
+    try{
+      const chunk = await fetchTeamUsers(clubKey, page);
+      if(!chunk.length) break;
+      all = all.concat(chunk);
+      if(chunk.length < 100) break;   /* последняя страница */
+    }catch(err){ break; }
+  }
+  return all;
+}
+
+async function loadAllUsers(){
+  loadError = false;
+  try{
+    const results = await Promise.all(
+      Object.keys(CLUBS).map(function(k){ return loadUsersClub(k); })
+    );
+    /* Основной клуб идёт первым, сателлиты добавляем без дублей */
+    const main = results[0];
+    const seen = new Set(main.map(function(u){ return u.username; }));
+    const rest = [];
+    for(let i = 1; i < results.length; i++){
+      for(const u of results[i]){
+        if(!seen.has(u.username)){
+          seen.add(u.username);
+          rest.push(u);
+        }
+      }
+    }
+    USERS = main.concat(rest);
+    renderTable();
+    updateStatsFromUsers();
+  }catch(err){
+    loadError = true;
+    document.querySelector('#topTable tbody').innerHTML =
+      '<tr><td colspan="5">Не удалось загрузить игроков. Обнови страницу.</td></tr>';
+  }
+}
+
+/* Статистика, которую считаем из полного списка игроков */
+function updateStatsFromUsers(){
+  /* Средний топ-10 по блицу */
+  const blitz = USERS
+    .filter(function(u){ return u.perfs && u.perfs.blitz && u.perfs.blitz.games > 0; })
+    .sort(function(a,b){
+      return b.perfs.blitz.rating - a.perfs.blitz.rating;
+    })
+    .slice(0,10);
+  if(blitz.length){
+    const avg = Math.round(
+      blitz.reduce(function(s,u){ return s + u.perfs.blitz.rating; },0) / blitz.length
+    );
+    document.getElementById('statRating').textContent = avg;
+  }
+  /* Активные за 24 часа */
+  const day = 24 * 3600 * 1000;
+  const active = USERS.filter(function(u){
+    return u.seenAt && (Date.now() - new Date(u.seenAt).getTime() < day);
+  }).length;
+  document.getElementById('statActive').textContent = active;
+  /* Лучший паззлёр */
+  const bestP = USERS
+    .filter(function(u){ return u.perfs && u.perfs.puzzle && u.perfs.puzzle.games > 0; })
+    .sort(function(a,b){
+      return b.perfs.puzzle.rating - a.perfs.puzzle.rating;
+    })[0];
+  if(bestP){
+    document.getElementById('honorPuzzle').textContent =
+      bestP.username + ' (' + bestP.perfs.puzzle.rating + ')';
+  }
+}
+
+/* ============================================================
+   ТАБЛИЦА ИГРОКОВ (с пагинацией и фильтрами)
+   ============================================================ */
+let currentPerf = 'blitz';
+let shownRows = PAGE_SIZE;
+
+const CLUBS_ORDER = ['main','blitz','rapid','bullet'];
+const PERF_NAMES = {blitz:'Блиц', rapid:'Рапид', bullet:'Пуля', puzzle:'Паззлы'};
+const MEDALS = ['🥇','🥈','🥉'];
+
+function currentUserList(){
+  const club = document.getElementById('clubFilter').value;
+  const q = document.getElementById('playerSearch').value.toLowerCase();
+  return USERS
+    .filter(function(u){ return club === 'all' || u.club === club; })
+    .filter(function(u){ return u.perfs && u.perfs[currentPerf]; })
+    .filter(function(u){ return u.username.toLowerCase().includes(q); })
+    .sort(function(a,b){
+      return b.perfs[currentPerf].rating - a.perfs[currentPerf].rating;
+    });
+}
+
+function renderTable(reset){
+  if(reset) shownRows = PAGE_SIZE;
+  const tbody = document.querySelector('#topTable tbody');
+  if(!USERS.length && !loadError){
+    tbody.innerHTML = '<tr><td colspan="5">Загружаем всех участников…</td></tr>';
+    return;
+  }
+  const list = currentUserList();
+  const slice = list.slice(0, shownRows);
+  if(!slice.length){
+    tbody.innerHTML =
+      '<tr><td colspan="5">Никого не нашлось 🤷 Попробуй другой фильтр.</td></tr>';
+    document.getElementById('moreBtn').style.display = 'none';
+    document.getElementById('tableInfo').textContent = '';
+    return;
+  }
+  tbody.innerHTML = slice.map(function(u,i){
+    const r = u.perfs[currentPerf].rating;
+    const medal = i < 3 ? MEDALS[i] : (i + 1);
+    const rankClass = i === 0 ? 'm1' : i === 1 ? 'm2' : i === 2 ? 'm3' : '';
+    const on = u.online
+      ? '<span class="dot" style="color:var(--green)">🟢 онлайн</span>'
+      : '<span class="dot">⚪ оффлайн</span>';
+    const ava = u.avatar
+      ? '<img class="avatar-mini" src="' + u.avatar + '" alt="">'
+      : '';
+    const clubName = CLUBS[u.club] ? CLUBS[u.club].short : '';
+    const prov = (u.title ? '[' + u.title + '] ' : '');
+    return '<tr>' +
+      '<td class="rank ' + rankClass + '">' + medal + '</td>' +
+      '<td>' + ava + '<a href="https://lichess.org/@/' + u.username + '">' +
+        prov + u.username + '</a></td>' +
+      '<td class="mini">' + clubName + '</td>' +
+      '<td><b>' + r + '</b></td>' +
+      '<td>' + on + '</td></tr>';
+  }).join('');
+  const more = list.length - slice.length;
+  document.getElementById('moreBtn').style.display = more > 0 ? 'inline-block' : 'none';
+  document.getElementById('tableInfo').textContent =
+    'Показано ' + slice.length + ' из ' + list.length +
+    ' игроков с рейтингом «' + PERF_NAMES[currentPerf] + '»' +
+    (more > 0 ? ' · ещё ' + more + ' в списке' : '');
+}
+
+document.getElementById('perfTabs').addEventListener('click', function(e){
+  if(e.target.tagName !== 'BUTTON') return;
+  document.querySelectorAll('#perfTabs button').forEach(function(b){
+    b.classList.remove('active');
+  });
+  e.target.classList.add('active');
+  currentPerf = e.target.dataset.perf;
+  renderTable(true);
+});
+document.getElementById('clubFilter').addEventListener('change', function(){
+  renderTable(true);
+});
+document.getElementById('playerSearch').addEventListener('input', function(){
+  renderTable(true);
+});
+document.getElementById('moreBtn').addEventListener('click', function(){
+  shownRows += PAGE_SIZE;
+  renderTable(false);
+});
+
+/* ============================================================
+   ТУРНИРЫ ВСЕХ КЛУБОВ + ТАЙМЕР
+   ============================================================ */
+let allUpcoming = [], allFinished = [];
+
+function normalizeArenaList(data){
+  /* Lichess отдаёт список в разных форматах — приводим к массиву */
+  if(Array.isArray(data)) return data;
+  if(data && Array.isArray(data.upcoming)) return data.upcoming.concat(data.finished || []);
+  if(data && Array.isArray(data.currentPageResults)) return data.currentPageResults;
+  if(data && Array.isArray(data.results)) return data.results;
+  return [];
+}
+
+async function loadToursClub(clubKey){
+  const club = CLUBS[clubKey];
+  const out = [];
+  /* Арены */
+  try{
+    for(let page = 1; page <= 3; page++){
+      const data = await fetchJSON(
+        'https://lichess.org/api/team/' + club.id + '/arena?page=' + page);
+      const arr = normalizeArenaList(data);
+      if(!arr.length) break;
+      for(const t of arr){
+        t._club = clubKey;
+        if(!t.finishesAt || new Date(t.finishesAt) > new Date()) t._up = true;
+        else t._up = false;
+        out.push(t);
+      }
+      if(arr.length < 20) break;
+    }
+  }catch(err){}
+  /* Швейцарки */
+  try{
+    const sw = await fetchJSON('https://lichess.org/api/team/' + club.id + '/swiss');
+    const list = Array.isArray(sw) ? sw : (sw.upcoming || []);
+    for(const t of list){
+      out.push({
+        id:t.id, name:t.name, startsAt:t.startsAt, finishesAt:t.startsAt,
+        status:t.status, clock:t.clock || {limit:60, increment:0},
+        minutes:t.nbRounds ? t.nbRounds * 60 : 90,
+        nbPlayers:t.nbPlayers, _swiss:true, _club:clubKey,
+        _up:t.status === 'created'
+      });
+    }
+  }catch(err){}
+  return out;
+}
+
+async function refreshTours(){
+  const seen = new Set();
+  const merged = [];
+  const results = await Promise.all(
+    Object.keys(CLUBS).map(function(k){ return loadToursClub(k); })
+  );
+  for(const group of results){
+    for(const t of group){
+      if(!seen.has(t.id)){
+        seen.add(t.id);
+        merged.push(t);
+      }
+    }
+  }
+  allUpcoming = merged.filter(function(t){ return t._up; })
+    .sort(function(a,b){ return new Date(a.startsAt) - new Date(b.startsAt); });
+  allFinished = merged.filter(function(t){ return !t._up; })
+    .sort(function(a,b){
+      const fa = a.finishesAt || a.startsAt;
+      const fb = b.finishesAt || b.startsAt;
+      return new Date(fb) - new Date(fa);
+    });
+  const maxShow = 6;
+  document.getElementById('upcoming').innerHTML = allUpcoming.length
+    ? allUpcoming.slice(0, maxShow).map(function(t){ return tourCard(t, true); }).join('')
+    : '<p class="mini">Пока нет анонсированных турниров — следи за новостями!</p>';
+  document.getElementById('finished').innerHTML = allFinished.length
+    ? allFinished.slice(0, maxShow).map(function(t){ return tourCard(t, false); }).join('')
+    : '<p class="mini">Архив пока пуст.</p>';
+  document.getElementById('statTours').textContent =
+    allFinished.length + allUpcoming.length;
+  startTimer();
+}
+
+function tourCard(t, up){
+  const d = new Date(up ? t.startsAt : (t.finishesAt || t.startsAt));
+  const dateStr = isNaN(d) ? '' : fmtDate(d);
+  const base = 'https://lichess.org/' + (t._swiss ? 'swiss/' : 'tournament/') + t.id;
+  const clubName = CLUBS[t._club] ? CLUBS[t._club].short : '';
+  const meta = dateStr +
+    (t.clock ? ' · ' + t.clock.limit / 60 + '+' + t.clock.increment : '') +
+    (up ? ' · ' + (t.minutes || 90) + ' мин' : '') +
+    (t.nbPlayers ? ' · игроков: ' + t.nbPlayers : '');
+  return '<div class="t-card"><div><b>' + t.name + '</b>' +
+    '<span class="tpill">' + clubName + '</span>' +
+    '<div class="meta">' + meta + '</div></div>' +
+    (up
+      ? '<a class="btn small" href="' + base + '" target="_blank">Играть</a>'
+      : '<a class="btn ghost small" href="' + base + '" target="_blank">Результаты</a>') +
+    '</div>';
+}
+
+let timerStarted = false;
+function startTimer(){
+  if(!allUpcoming.length){
+    document.getElementById('nearestInfo').textContent =
+      'Нет ближайших турниров — следи за новостями!';
+    return;
+  }
+  const next = allUpcoming[0];
+  const base = 'https://lichess.org/' +
+    (next._swiss ? 'swiss/' : 'tournament/') + next.id;
+  document.getElementById('nearestInfo').innerHTML =
+    'Ближайший: <a href="' + base + '"><b>' + next.name + '</b></a>' +
+    (CLUBS[next._club] ? ' · ' + CLUBS[next._club].short : '') +
+    '<br><span class="mini">Начало: ' + fmtDate(next.startsAt) + '</span>';
+  if(timerStarted) return;   /* интервал уже запущен */
+  timerStarted = true;
+  setInterval(function(){
+    const diff = new Date(next.startsAt) - Date.now();
+    const cd = document.getElementById('countdown');
+    if(diff <= 0){ cd.textContent = 'Начался!'; return; }
+    const d = Math.floor(diff / 86400000);
+    const h = Math.floor(diff % 86400000 / 3600000);
+    const m = Math.floor(diff % 3600000 / 60000);
+    const s = Math.floor(diff % 60000 / 1000);
+    cd.textContent = (d ? d + ' дн ' : '') +
+      pad(h) + ':' + pad(m) + ':' + pad(s);
+  }, 1000);
+}
+
+/* ============================================================
+   ИГРОК НЕДЕЛИ (полностью автоматически)
+   Победитель последнего завершившегося турнира основного клуба.
+   ============================================================ */
+async function refreshPlayerOfWeek(){
+  const nameEl = document.getElementById('weekName');
+  const descEl = document.getElementById('weekDesc');
+  const linkEl = document.getElementById('weekLink');
+  const avaEl  = document.getElementById('weekAvatar');
+  try{
+    /* 1. Ищем самый свежий завершившийся турнир основного клуба */
+    let tour = allFinished.filter(function(t){ return t._club === 'main'; })[0];
+    let winnerName = null, tourName = '', tourDate = '';
+
+    if(tour){
+      tourName = tour.name;
+      tourDate = fmtDate(tour.finishesAt || tour.startsAt);
+      /* 2. Достаём победителя */
+      if(tour._swiss){
+        try{
+          const sw = await fetchJSON('https://lichess.org/api/swiss/' + tour.id);
+          winnerName = sw.winner && sw.winner.name;
+        }catch(err){}
+      } else {
+        try{
+          const det = await fetchJSON('https://lichess.org/api/tournament/' + tour.id);
+          winnerName = det.winner && det.winner.name;
+        }catch(err){}
+      }
+    }
+
+    /* 3. Если победителя нет — берём лидера блица (тоже честный выбор) */
+    if(!winnerName){
+      const top = USERS
+        .filter(function(u){ return u.perfs && u.perfs.blitz && u.perfs.blitz.games > 0; })
+        .sort(function(a,b){ return b.perfs.blitz.rating - a.perfs.blitz.rating; })[0];
+      if(top){
+        winnerName = top.username;
+        descEl.textContent = 'Лидер рейтинга блица в клубе: ' +
+          top.perfs.blitz.rating + '. Сыграно партий: ' +
+          ((top.perfs.blitz.games) || 0) + '.';
+      }
+    }
+
+    if(!winnerName) return;
+
+    /* 4. Подтягиваем профиль победителя: аватар и рейтинги */
+    const u = await fetchJSON('https://lichess.org/api/user/' + winnerName);
+    if(u.avatar) avaEl.src = u.avatar;
+    nameEl.textContent = winnerName;
+    if(tourName){
+      descEl.textContent = 'Победитель турнира «' + tourName + '»' +
+        (tourDate ? ' (' + tourDate + ')' : '') +
+        '. Блиц: ' + (u.perfs && u.perfs.blitz ? u.perfs.blitz.rating : '—') +
+        ' · Пуля: ' + (u.perfs && u.perfs.bullet ? u.perfs.bullet.rating : '—') +
+        ' · Рапид: ' + (u.perfs && u.perfs.rapid ? u.perfs.rapid.rating : '—') + '.';
+    }
+    linkEl.innerHTML =
+      '<a href="https://lichess.org/@/' + winnerName + '">Профиль на Lichess →</a>';
+  }catch(err){
+    /* тихо оставляем заглушку, попробуем в следующий раз */
+  }
+}
+
+/* ============================================================
+   АВТО-ОБНОВЛЕНИЕ ВСЕГО
+   ============================================================ */
+function refreshAll(){
+  refreshCounts();
+  refreshTours();
+  stampOK();
+}
+
+async function boot(){
+  await refreshCounts();
+  await loadAllUsers();
+  await refreshTours();
+  await refreshPlayerOfWeek();
+  stampOK();
+}
+boot();
+
+/* Раз в минуту: счётчики клубов, турниры, штамп времени */
+setInterval(refreshAll, REFRESH_LIGHT);
+/* Раз в 3 минуты: полный список игроков и статусы онлайн */
+setInterval(function(){
+  loadAllUsers();
+  stampOK();
+}, REFRESH_USERS);
+/* Раз в 10 минут: игрок недели */
+setInterval(refreshPlayerOfWeek, REFRESH_WEEK);
+</script>
+
+</body>
+</html>
